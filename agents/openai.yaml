@@ -1,0 +1,4 @@
+interface:
+  display_name: "Python QA Automation"
+  short_description: "Build and repair Python QA automation"
+  default_prompt: "Use $python-qa-automation to turn this API doc, UI flow, existing project, or test failure into verified Python pytest automation."
