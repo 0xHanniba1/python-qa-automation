@@ -25,18 +25,22 @@ Cover only behavior the API document supports:
 - Happy path with required fields.
 - Missing, empty, malformed, boundary, and type-invalid parameters.
 - Auth missing/invalid/insufficient role when auth is documented.
+- Permission matrix for documented roles, scopes, tenants, ownership, or resource visibility.
 - Pagination defaults, limits, and out-of-range inputs when pagination exists.
 - Idempotency and duplicate submission only when the endpoint shape implies it.
 - File upload only when `multipart/form-data` or an upload endpoint is documented.
+- Schema and contract checks when OpenAPI/Swagger, JSON Schema, enum, nullable, or compatibility expectations are available.
 
 Before code, create a compact coverage matrix:
 
-| Endpoint | Scenario | Expected result | Fixture/data needed |
-|---|---|---|---|
+| Endpoint | Scenario | Expected result | Fixture/data needed | Automation layer |
+|---|---|---|---|---|
 
 Do not generate endpoint code until each scenario has an expected status or response assertion.
 
 For POST/PUT/PATCH/DELETE, login, upload, and cross-request flows, read `test-data.md` and add ownership, cleanup, and production-safety notes to the coverage matrix before code.
+
+For schema validation, contract testing, compatibility, permission matrices, or error-code matrices, read `api-contracts.md` before code.
 
 ## Generated Files
 
@@ -53,6 +57,7 @@ Add endpoint-specific tests as `tests/api/test_<resource>.py`. Do not put endpoi
 ## Assertions
 
 - Assert documented response fields, not only `status_code < 500`.
+- Validate response schema when a schema contract is available; check required fields, type, enum, nullable, array item shape, and additional-property rules when documented.
 - For error paths, assert the documented error code/message shape when available.
 - For auth tests, separate missing token, invalid token, and insufficient permission only when the API distinguishes them.
 - For mutating endpoints, verify created state only in a non-production-safe environment or with explicit cleanup.
@@ -65,3 +70,4 @@ Add endpoint-specific tests as `tests/api/test_<resource>.py`. Do not put endpoi
 - Do not use live credentials in examples.
 - Do not make every status code assertion generic; assert documented response fields where possible.
 - Do not leave created records behind unless the environment is disposable and the output says so.
+- Do not invent schema expectations that are absent from the API document or observed contract.

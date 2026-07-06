@@ -14,17 +14,20 @@ Use UI mode for browser-driven automation.
   - `--video retain-on-failure`
   - `--screenshot only-on-failure`
 - For existing projects, preserve their current Page Object, fixture, and test naming conventions.
+- For mobile web, Appium, visual regression, multi-tab/window, download, upload, dialog, iframe, or complex browser-state scenarios, read `advanced-ui.md` before code.
 
 ## UI Flow Triage
 
 Before code, turn the user's page flow into:
 
-| Step | Action | Locator strategy | Assertion | Test data |
-|---|---|---|---|---|
+| Step | Action | Locator strategy | Assertion | Test data | Artifact/evidence |
+|---|---|---|---|---|---|
 
 If a screenshot is provided, identify visible labels, roles, stable text, form fields, and expected state changes. If a URL is provided, inspect existing app/test code first when available; otherwise keep selectors conservative and user-facing.
 
 If the flow needs accounts, seeded records, uploads, cleanup, or API setup/teardown, read `test-data.md` before writing fixtures.
+
+If the flow depends on device size, browser context, tabs, files, downloads, dialogs, iframe content, or visual baselines, add those details to the matrix before code.
 
 ## Locator Rules
 
@@ -55,6 +58,7 @@ If a locator or assertion is flaky, read `flaky-diagnosis.md` before changing wa
 - For forms, cover one valid submit and one meaningful validation error before broad permutations.
 - For navigation, assert URL or page state after the click, not just that the click succeeded.
 - For dynamic pages, assert visible state with Playwright `expect`, not sleeps.
+- For visual assertions, use stable baselines and mask or avoid volatile regions such as timestamps, avatars, ads, animations, and random data.
 
 ## Generated Files
 
@@ -73,3 +77,4 @@ Expected baseline files:
 - Do not add Allure or custom HTML reports unless requested.
 - Do not store screenshots or videos outside the generated test artifact directories unless requested.
 - Do not claim a UI flow is verified unless the target browser test actually ran or the limitation is stated.
+- Do not force Appium/mobile, visual regression, or file-transfer flows into the simple web scaffold without adding the required tooling and environment assumptions.

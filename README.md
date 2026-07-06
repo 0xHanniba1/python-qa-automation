@@ -2,9 +2,9 @@
 
 English | [中文说明](#中文说明)
 
-A Codex skill for Python pytest automation work around API testing and Web UI testing.
+A Codex skill for QA analysis and Python pytest automation work around API testing and Web UI testing.
 
-Use it when you want Codex to plan, scaffold, extend, or repair a Python test automation project from API docs, page flows, screenshots, existing pytest code, pytest failures, Playwright traces, test data needs, or flaky test symptoms.
+Use it when you want Codex to plan, design, scaffold, extend, or repair QA automation from requirements, user stories, bug tickets, API docs, page flows, screenshots, existing pytest code, pytest failures, Playwright traces, contract/schema needs, test data needs, or flaky test symptoms.
 
 This repo is a skill, not a standalone test framework. Codex reads `SKILL.md`, follows the reference guides, and uses the helper scripts when a task needs scaffolding or validation.
 
@@ -13,11 +13,15 @@ This repo is a skill, not a standalone test framework. Codex reads `SKILL.md`, f
 - Scaffold a small API automation project with `pytest` and `requests`.
 - Scaffold a Web UI automation project with `pytest-playwright`.
 - Turn Swagger, OpenAPI, Postman, Markdown API docs, endpoint lists, or cURL examples into a coverage matrix before code.
+- Turn requirements, user stories, bug tickets, and regression scope into prioritized test points before code.
+- Add API schema, contract, compatibility, permission, and error-code matrices when the source material supports them.
 - Turn page flows or screenshots into Playwright test steps, stable locators, assertions, and data notes.
+- Handle advanced UI scope such as mobile/Appium guidance, visual regression, multi-tab/window, uploads, downloads, dialogs, iframes, and browser state when requested.
 - Extend an existing pytest project while preserving its current layout, fixtures, naming, and commands.
 - Triage pytest and Playwright failures from tracebacks, assertion diffs, logs, screenshots, videos, and traces.
 - Handle test data ownership, setup, cleanup, and production safety checks.
 - Diagnose flaky tests caused by timing, waits, dynamic UI, shared data, or parallel execution.
+- Add CI/Jenkins, Allure/reporting, release gates, and lightweight performance smoke checks when explicitly requested and scoped.
 
 ## Modes
 
@@ -115,7 +119,7 @@ For data-heavy scenarios, include how records should be created, who owns them, 
 ## Boundaries
 
 - It does not build hybrid API and UI frameworks by default.
-- It does not add CI, Jenkins, Allure, Appium, desktop automation, or performance testing unless asked.
+- It does not add CI, Jenkins, Allure, Appium, visual regression, desktop automation, or performance testing by default; those are opt-in and must be scoped.
 - It does not create `.env`, store credentials, call production systems, or invent real tokens.
 - It does not add an LLM dependency inside generated test projects.
 - It does not treat skipped dependency collection as a pass. `validate_generated.py --collect` returns `status: partial` when required project dependencies are missing.
@@ -129,13 +133,13 @@ references/
 scripts/
 ```
 
-`SKILL.md` routes each task. `references/` contains the API, UI, existing project, failure, test data, and flaky diagnosis rules. `scripts/` contains the project inspector, scaffold generator, and generated-project validator.
+`SKILL.md` routes each task. `references/` contains test design, API, API contract, UI, advanced UI, delivery integration, existing project, failure, test data, and flaky diagnosis rules. `scripts/` contains the project inspector, scaffold generator, and generated-project validator.
 
 ## 中文说明
 
-这是一个面向 Python 自动化测试的 Codex skill，覆盖 API 测试和 Web UI 测试。
+这是一个面向测试分析和 Python 自动化测试的 Codex skill，覆盖 API 测试和 Web UI 测试。
 
-它适合让 Codex 根据 API 文档、页面流程、截图、现有 pytest 项目、pytest 失败输出、Playwright trace、测试数据需求，或者不稳定测试现象，去规划、生成、扩展或修复一套可维护的 Python 自动化测试项目。
+它适合让 Codex 根据需求、用户故事、bug 单、API 文档、页面流程、截图、现有 pytest 项目、pytest 失败输出、Playwright trace、契约/schema 需求、测试数据需求，或者不稳定测试现象，去规划、设计、生成、扩展或修复一套可维护的测试方案和 Python 自动化测试项目。
 
 这个仓库本身不是独立测试框架。Codex 会读取 `SKILL.md`，按 `references/` 里的规则判断任务类型，并在需要时调用 `scripts/` 里的辅助脚本做脚手架生成、项目检查和结果校验。
 
@@ -144,11 +148,15 @@ scripts/
 - 生成 `pytest` + `requests` 的 API 自动化测试项目。
 - 生成 `pytest-playwright` 的 Web UI 自动化测试项目。
 - 把 Swagger、OpenAPI、Postman、Markdown API 文档、接口清单或 cURL 示例整理成覆盖矩阵，再写测试代码。
+- 把需求、用户故事、bug 单和回归范围整理成优先级明确的测试点，再决定是否写自动化。
+- 在资料支持时补充 API schema、契约、兼容性、权限矩阵和错误码矩阵。
 - 把页面流程或截图整理成 Playwright 步骤、稳定定位器、断言和测试数据说明。
+- 在明确要求时处理移动端/Appium 指导、视觉回归、多标签/窗口、上传、下载、弹窗、iframe 和浏览器状态等 UI 专项。
 - 在已有 pytest 项目里补测试，尽量沿用当前目录结构、fixture、命名和运行命令。
 - 根据 pytest 和 Playwright 的 traceback、断言差异、日志、截图、视频和 trace 分析失败原因。
 - 处理测试数据的归属、准备、清理和生产环境安全边界。
 - 诊断由等待、动态页面、共享数据、并发执行等原因造成的不稳定测试。
+- 在明确要求并限定范围时补充 CI/Jenkins、Allure/报告、发布门禁和轻量性能冒烟检查。
 
 ### API 模式
 
@@ -244,7 +252,7 @@ UI 测试可以提供：
 ### 边界
 
 - 默认不做 API 和 UI 混合框架。
-- 不会主动加入 CI、Jenkins、Allure、Appium、桌面自动化或性能测试，除非你明确要求。
+- 默认不会主动加入 CI、Jenkins、Allure、Appium、视觉回归、桌面自动化或性能测试；这些属于按需开启，并且需要明确范围。
 - 不创建 `.env`，不保存凭据，不默认调用生产环境，也不编造真实 token。
 - 不在生成的测试项目里加入 LLM API 依赖。
 - 不把缺依赖导致的 collection 跳过当成通过。`validate_generated.py --collect` 在缺少项目依赖时会返回 `status: partial`。
@@ -258,4 +266,4 @@ references/
 scripts/
 ```
 
-`SKILL.md` 负责路由任务。`references/` 里是 API、UI、已有项目、失败分析、测试数据和不稳定测试诊断规则。`scripts/` 里是项目检查器、脚手架生成器和生成项目校验器。
+`SKILL.md` 负责路由任务。`references/` 里是测试设计、API、API 契约、UI、UI 专项、交付集成、已有项目、失败分析、测试数据和不稳定测试诊断规则。`scripts/` 里是项目检查器、脚手架生成器和生成项目校验器。
