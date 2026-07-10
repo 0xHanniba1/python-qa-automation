@@ -1,127 +1,114 @@
 ---
 name: python-qa-automation
-description: Plan, design, scaffold, extend, and repair QA automation workflows centered on Python pytest for API testing and web UI testing, with guidance for mobile/Appium, visual regression, CI/Jenkins, Allure/reporting, and performance checks when explicitly requested. Use when the user wants to turn requirements, user stories, bug tickets, Swagger/OpenAPI/Postman/Markdown API docs, page flows, screenshots, existing test projects, pytest failures, Playwright traces, test data setup/cleanup needs, flaky symptoms, contract/schema validation needs, or release-regression scope into maintainable test design and automation. Handles test analysis, coverage matrices, API contract and schema checks, existing-project integration, Playwright Page Object flows, advanced UI scenarios, validation, failure triage, data isolation, flaky diagnosis, and delivery integration. Do not build hybrid API+UI flows unless the user explicitly chooses one mode first.
+description: "Manual-only workflow for one Python pytest QA deliverable at a time: test design, a new scaffold, an existing-project change, delivery integration, or failure analysis in API or web UI mode. Use only when the user explicitly invokes `$python-qa-automation` or asks to use the python-qa-automation skill by name. Do not auto-trigger for generic Python, pytest, Playwright, API testing, web UI automation, QA, CI, reporting, performance, or failure-analysis requests."
 ---
 
 # Python QA Automation
 
-## Overview
+## Outcome Contract
 
-Drive QA automation work from intake to verification. Scaffolding is only one tool; first decide whether the task is test analysis, a new project, an existing project change, API-document generation, UI-flow automation, delivery integration, or failure analysis.
+- Treat this skill as the QA inner loop after the business expectation is clear.
+- Complete one immediate deliverable per invocation. Do not move automatically from design to implementation, integration, or failure repair.
+- Keep API and UI as separate modes. In UI mode, use API calls only for setup, cleanup, or post-condition checks tied to the UI scenario.
+- Pass `Clarified`, `Ready`, and `Verified` gates with evidence; invoking the skill is not evidence of completion.
 
-Keep API and UI modes separate. If the request mixes both, ask the user to choose `api` or `ui` before generating code. In UI mode, API calls are allowed only as supporting setup, teardown, or server-side post-condition checks; do not turn them into a parallel API suite.
+## Preflight
 
-## Intake Router
+1. Read `references/common-rules.md`.
+2. Resolve `<skill-dir>` to the directory containing this `SKILL.md`; run bundled scripts from that directory, not from the target project.
+3. Identify the target project root and read its instructions, manifests, relevant tests, and `git status` before editing.
+4. Identify the source material, expected result, environment boundary, data ownership, and verification method; require a command for code-producing routes.
+5. If an expected result cannot be found or confirmed, stop at test design and mark the scenario exploratory/manual instead of inventing an assertion.
 
-Always read `references/common-rules.md`, then choose exactly one route:
+## Select One Route
 
-- **New project**: read the selected mode guide, then use `scripts/scaffold.py`.
-- **Existing project**: read `references/existing-project.md`; inspect the repo before adding files.
-- **Requirement, user story, bug ticket, or regression scope**: read `references/test-design.md`; produce test points before code.
-- **API document or endpoint list**: read `references/api-mode.md`; prefer a specialized API generation workflow when available.
-- **UI flow, screenshot, or browser task**: read `references/ui-mode.md`.
-- **CI, Jenkins, Allure/reporting, performance, or release-gate request**: read `references/delivery-integrations.md`.
-- **Failed pytest or Playwright run**: read `references/failure-analysis.md`.
+Choose exactly one delivery route from the user's immediate requested outcome. Treat source material and API/UI mode as inputs to the route, not additional routes.
 
-If more than one route applies, pick the route that matches the user's immediate deliverable. Ask only when choosing wrongly would overwrite work, run real systems, or mix API and UI modes.
+| Route | Use when the immediate deliverable is | Required reference | Done when |
+|---|---|---|---|
+| `test-design` | A coverage matrix or automation recommendation, without code | `references/test-design.md` | Expected results, layer, priority, data, and automation decision are explicit |
+| `new-project` | A runnable minimal pytest scaffold in an empty/new target | Selected mode guide | Scaffold validates and one meaningful smoke test collects or runs |
+| `existing-project` | The smallest compatible test change in an existing repository | `references/existing-project.md` plus selected mode guide | Project conventions are preserved and affected verification passes |
+| `delivery-integration` | CI, Jenkins, reports, release gates, or performance smoke | `references/delivery-integrations.md` | Requested integration is added and locally checkable parts are verified |
+| `failure-analysis` | Evidence-based classification or repair of a failed test | `references/failure-analysis.md` | Root cause is supported, or the next missing probe is named |
 
-Read `references/test-data.md` whenever a task creates, mutates, deletes, logs in, uploads, checks server-side state, or needs setup/cleanup data. Read `references/flaky-diagnosis.md` whenever a task mentions intermittent failure, timing, retries, waits, dynamic UI, polling, parallel execution, or "sometimes passes". Read `references/api-contracts.md` whenever a task mentions OpenAPI/Swagger schema validation, contract testing, response schema, enum, nullable, backward compatibility, permissions, roles, or error-code coverage. Read `references/advanced-ui.md` whenever a task mentions Appium, mobile browser/device, visual regression, screenshots as baselines, multi-tab/window, downloads, uploads, dialogs, iframes, or complex browser state.
+Do not combine routes merely because one task contains a requirement, an existing repo, and a UI flow. For example, adding checkout coverage to an existing Playwright project is `existing-project` in `ui` mode; load `test-design.md` as supporting guidance when test points are not already approved.
 
-## Project Inspection
+## Select A Mode When Needed
 
-For existing projects, run:
+- For `test-design`, let the matrix select the lowest reliable layer; do not force API or UI before that decision.
+- Select `api` for endpoint behavior, contracts, auth, validation, state, and integrations. Read `references/api-mode.md`.
+- Select `ui` for browser behavior, client validation, layout-dependent interaction, and critical user journeys. Read `references/ui-mode.md`.
+- Do not require a mode for delivery-only work or failure analysis when the existing project and evidence already determine the stack.
+- If the requested deliverable would create parallel API and UI suites, ask the user to choose one. UI setup/cleanup API calls do not count as a parallel API suite.
 
-```bash
-python scripts/inspect_project.py <project-dir>
-```
+## Load Conditional References
 
-Use the JSON summary to find manifests, test directories, pytest configuration, Playwright usage, and likely commands. Then read the relevant files yourself before editing.
+- Read `references/test-design.md` for requirements, user stories, bug tickets, release scope, screenshots, or any change whose test points are not approved.
+- Read `references/test-data.md` for login, create/update/delete, uploads, seed data, setup/cleanup, or server-side state checks.
+- Read `references/flaky-diagnosis.md` for intermittent failures, timing, waits, retries, polling, dynamic UI, or parallel interference.
+- Read `references/api-contracts.md` for schemas, contracts, compatibility, permissions, roles, tenants, ownership, or error-code coverage.
+- Read `references/advanced-ui.md` for Appium/mobile, visual regression, multi-tab/window, downloads, uploads, dialogs, iframes, or complex browser state.
 
-## Scaffold Tool
+## Gates And Project Assets
 
-Generate the baseline project with:
+Pass these gates in order:
 
-```bash
-python scripts/scaffold.py --mode api --out <output-dir> --project-name <name>
-python scripts/scaffold.py --mode ui --out <output-dir> --project-name <name>
-```
+- **Clarified**: source, owner or authority, expected result, scope, and non-scope are explicit.
+- **Ready**: route, mode when needed, target files for code-producing work, data/cleanup boundary, environment safety, and verification method are explicit.
+- **Verified**: code-producing routes ran the target command and relevant regression; design-only routes trace every expected result to an approved source. State every unverified part and reason.
 
-The scaffold refuses to overwrite existing files unless `--force` is passed. Do not use `--force` unless the user explicitly asks to replace generated files.
+If the target project has `TEST_PLAN.md` or its instructions require one, read it before selecting coverage, set the active scenario to `In Progress` before implementation, and mark it `Automated` only after verification. Do not introduce `TEST_PLAN.md` into projects that do not use it unless the user or project rules require it.
 
-## API Workflow
+## Execute The Selected Route
 
-1. Read `references/api-mode.md`.
-2. Classify the input: API doc, endpoint list, existing tests, bug fix, or new scaffold.
-3. For API docs, produce a coverage matrix before code: happy path, validation, auth, pagination, idempotency, upload, and documented errors.
-4. For schema, contract, permission, compatibility, or error-code coverage, read `references/api-contracts.md` and add the required matrix columns before code.
-5. If scenarios create or mutate data, read `references/test-data.md` and add setup/cleanup to the matrix before code.
-6. For a new project, run `scripts/scaffold.py --mode api`.
-7. For an existing project, preserve its layout and add the smallest compatible tests.
-8. Keep secrets and hosts in environment variables: `API_BASE_URL`, `API_TOKEN`.
-9. Validate with `scripts/validate_generated.py <output-dir>` and the project's pytest command.
+1. For `existing-project`, inspect the repository and read the reported files before editing.
+2. State the selected route, mode, immediate deliverable, target files, and explicit non-scope.
+3. Produce or confirm test points before code when the expected behavior is not already approved.
+4. Make the smallest change that completes the selected route; preserve existing project structure and avoid adjacent backlog work.
+5. Run the narrow target verification first, then the relevant regression command.
+6. Update project test-plan status only after the matching gate is passed.
+7. Stop at the selected route's done condition and return the handoff. Do not invoke another skill or route automatically.
 
-## UI Workflow
+For `test-design`, do not edit automation code. For `failure-analysis`, do not edit when the requested outcome is diagnosis only; repair only when the user requested a fix and evidence supports the root cause.
 
-1. Read `references/ui-mode.md`.
-2. Convert the user flow into steps, stable locators, assertions, setup data, and failure artifacts.
-3. If the flow needs accounts, seed records, uploads, or cleanup, read `references/test-data.md`.
-4. If the flow includes mobile/Appium, visual regression, multi-tab/window, downloads, uploads, dialogs, iframes, or complex browser state, read `references/advanced-ui.md`.
-5. If the page is dynamic or the request mentions flaky behavior, read `references/flaky-diagnosis.md`.
-6. For a new project, run `scripts/scaffold.py --mode ui`.
-7. For an existing project, follow its current Page Object, fixture, and test naming conventions.
-8. Prefer user-facing locators: role, label, text, placeholder, test id. Avoid sleeps and brittle CSS chains.
-9. Keep the target host in `WEB_BASE_URL`; do not hardcode production URLs.
-10. Validate with `scripts/validate_generated.py <output-dir>`, then run Playwright setup and pytest.
+## Bundled Tools
 
-## Test Design Workflow
+Replace `<skill-dir>` with this skill's absolute directory.
 
-1. Read `references/test-design.md`.
-2. Extract feature intent, changed behavior, affected roles, inputs, outputs, states, and risks.
-3. Produce test points grouped by smoke, functional, negative, boundary, permission, integration, regression, and automation candidate.
-4. Mark priority and automation layer: API, UI, unit/component, manual exploratory, or not worth automating.
-5. Only generate automation after the scope and expected results are clear.
-
-## Delivery Integration Workflow
-
-1. Read `references/delivery-integrations.md`.
-2. Identify the target: CI command, Jenkinsfile/stage, Allure/reporting, release gate, or performance smoke.
-3. Add the smallest integration compatible with the existing project.
-4. Keep secrets in the CI secret store or environment variables; do not commit credentials.
-5. Validate locally when possible and state any CI-only assumptions.
-
-## Failure Workflow
-
-1. Read `references/failure-analysis.md`.
-2. Collect the command, failing test, traceback, assertion diff, network/log snippets, and Playwright trace/screenshot/video paths.
-3. Classify the failure as product bug, test bug, environment issue, flaky timing, data/setup issue, or unclear.
-4. For flaky timing, read `references/flaky-diagnosis.md`; for data/setup issues, read `references/test-data.md`.
-5. Fix only when the root cause is supported by evidence; otherwise report the missing artifact or next probe.
-
-## Validation
-
-Run the lightweight validator after edits:
+Inspect an existing project:
 
 ```bash
-python scripts/validate_generated.py <output-dir>
+python "<skill-dir>/scripts/inspect_project.py" "<project-dir>"
 ```
 
-If dependencies are installed, also run:
+Scaffold only into a new or empty target:
 
 ```bash
-python scripts/validate_generated.py <output-dir> --collect
+python "<skill-dir>/scripts/scaffold.py" --mode api --out "<output-dir>" --project-name "<name>"
+python "<skill-dir>/scripts/scaffold.py" --mode ui --out "<output-dir>" --project-name "<name>"
 ```
 
-If `--collect` returns `status: partial` or reports a skipped dependency, install the generated project's dependencies before treating collection as verified:
+The scaffold refuses to overwrite existing files. Do not pass `--force` unless the user explicitly asks to replace generated files.
+
+Validate generated or edited Python/TOML:
 
 ```bash
-python -m pip install -e <output-dir>
+python "<skill-dir>/scripts/validate_generated.py" "<project-dir>"
+python "<skill-dir>/scripts/validate_generated.py" "<project-dir>" --collect
 ```
 
-For UI projects, install browsers before real execution:
+Use the target project's own test command as the primary verification for existing projects. Treat validator status `partial` as unverified; install dependencies in the target project's environment before claiming collection passed. For UI execution, ensure the required Playwright browser is installed.
 
-```bash
-python -m playwright install chromium
-```
+## Handoff
+
+Report:
+
+- selected route and mode;
+- requirement source and expected result used as the oracle;
+- files changed, plus `TEST_PLAN.md` status when applicable;
+- verification commands and exact pass, fail, partial, or skipped result;
+- unverified work, remaining risk, and the next decision if another route is needed.
 
 ## Non-Scope
 
