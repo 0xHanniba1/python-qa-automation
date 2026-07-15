@@ -56,7 +56,7 @@ Assert stable machine-readable fields first, such as `code`, `type`, or `field`.
 - If adding dependencies is acceptable, use lightweight validation such as `jsonschema` for JSON Schema checks.
 - Keep contract fixtures versioned and reviewable; do not download mutable specs at test runtime unless the project already does that.
 - For backward compatibility, compare against a committed expected contract or consumer fixture.
-- Mark generated tests skipped when the contract path, auth model, or expected error shape is unknown.
+- When the contract path, auth model, or expected error shape is unknown, keep the scenario blocked in the coverage matrix and request the missing authority. Do not generate a runnable or skipped placeholder test without a confirmed oracle.
 
 ## Do Not
 

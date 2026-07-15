@@ -48,4 +48,4 @@ For each mutating scenario, add these columns or notes before code:
 | Scenario | Setup data | Owner | Cleanup | Safe environments |
 |---|---|---|---|---|
 
-If any cell is unknown, generate a skipped test or ask for the missing detail instead of inventing production data.
+If any cell is unknown, keep the scenario blocked in the coverage matrix and ask for the missing detail. Do not generate a runnable or skipped placeholder test, and never invent production data.

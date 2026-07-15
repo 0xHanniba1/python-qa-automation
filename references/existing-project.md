@@ -8,7 +8,7 @@ Resolve `<skill-dir>` to the directory containing the active skill, then run:
 
 ```bash
 git -C "<project-dir>" status --short --branch -uall
-python "<skill-dir>/scripts/inspect_project.py" "<project-dir>"
+<python> "<skill-dir>/scripts/inspect_project.py" "<project-dir>"
 ```
 
 Then read the files it reports before editing:
@@ -44,7 +44,7 @@ After editing, run the project's own verification command. If no command is disc
 Use the bundled validator with its resolved path:
 
 ```bash
-python "<skill-dir>/scripts/validate_generated.py" "<project-dir>"
+<python> "<skill-dir>/scripts/validate_generated.py" "<project-dir>"
 ```
 
 Report the exact command and result. A validator pass without the project's own tests is partial evidence, not full verification.

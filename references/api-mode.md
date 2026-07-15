@@ -10,10 +10,11 @@ Use API mode for endpoint-driven automation.
 - Skip real network tests when `API_BASE_URL` is missing.
 - Keep output flat by default: one client module, one `tests/api/` directory.
 - For existing projects, preserve their current client, fixture, and directory conventions.
+- The MVP scaffold includes `GET /health -> 200`; keep that smoke only when the source material confirms it, otherwise replace it with a source-backed endpoint before claiming the route is complete.
 
 ## API Input Triage
 
-- Structured OpenAPI/Swagger/Postman: parse or inspect the document before designing tests. If a dedicated API generation skill is available, use it for endpoint parsing, deterministic filenames, testcase numbering, and code generation.
+- Structured OpenAPI/Swagger/Postman: parse or inspect the document before designing tests. Keep endpoint parsing, naming, test-case numbering, and code generation inside the selected route; do not invoke another skill automatically.
 - Markdown or free-form docs: extract endpoint method, path, auth, parameters, request body, response shape, and documented errors before writing tests.
 - Existing tests: inspect current fixtures and API client first; add only the missing coverage.
 - cURL examples: convert headers, query params, body, and expected response into a documented test case before code.

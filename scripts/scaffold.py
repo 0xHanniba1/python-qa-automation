@@ -3,24 +3,97 @@
 
 import argparse
 import keyword
+import os
 import re
+import shlex
+import stat
+import sys
 import textwrap
 from pathlib import Path
+
+
+RESERVED_PACKAGE_NAMES = set(sys.stdlib_module_names) | {
+    "pages",
+    "pip",
+    "playwright",
+    "pytest",
+    "pytest_playwright",
+    "requests",
+    "setuptools",
+    "tests",
+}
 
 
 def normalize_package(name):
     value = re.sub(r"[^a-zA-Z0-9_]+", "_", name.strip().lower()).strip("_")
     if not value:
         value = "qa_automation"
-    if value[0].isdigit() or keyword.iskeyword(value):
+    if value[0].isdigit() or keyword.iskeyword(value) or value in RESERVED_PACKAGE_NAMES:
         value = "qa_" + value
     return value
 
 
+def reject_output_symlinks(path):
+    """Reject user-controlled symlinks in literal and normalized output paths."""
+    absolute = path if path.is_absolute() else Path.cwd() / path
+    candidates = (absolute, Path(os.path.abspath(absolute)))
+    checked = set()
+    for candidate in candidates:
+        current = Path(candidate.anchor) if candidate.anchor else Path()
+        parts = candidate.parts[1:] if candidate.anchor else candidate.parts
+        for part in parts:
+            current = current / part
+            if current in checked:
+                continue
+            checked.add(current)
+            if current.is_symlink() and not is_trusted_system_symlink(current):
+                raise SystemExit(
+                    f"refusing to use output path containing symlink: {current}"
+                )
+
+
+def is_trusted_system_symlink(path):
+    """Allow only root-owned POSIX aliases in root-owned, non-writable dirs."""
+    if os.name != "posix":
+        return False
+    try:
+        link_info = path.lstat()
+        parent_info = path.parent.stat()
+    except OSError:
+        return False
+    writable_by_others = parent_info.st_mode & (stat.S_IWGRP | stat.S_IWOTH)
+    return link_info.st_uid == 0 and parent_info.st_uid == 0 and not writable_by_others
+
+
+def check_output_directory(out, force):
+    if out.exists() and not out.is_dir():
+        raise SystemExit(f"output path is not a directory: {out}")
+    if out.exists() and any(out.iterdir()) and not force:
+        raise SystemExit(
+            f"refusing to scaffold into non-empty directory: {out}\n"
+            "use --force only when explicitly replacing generated files"
+        )
+
+
+def safe_target(out, relative):
+    target = out / relative
+    current = out
+    for part in Path(relative).parts:
+        current = current / part
+        if current.is_symlink():
+            raise SystemExit(f"refusing to write through symlink: {current}")
+
+    resolved = target.resolve(strict=False)
+    if resolved != out and out not in resolved.parents:
+        raise SystemExit(f"refusing to write outside output directory: {target}")
+    return target
+
+
 def check_conflicts(out, files, force):
+    targets = [safe_target(out, relative) for relative in files]
     if force:
         return
-    conflicts = [str(out / relative) for relative in files if (out / relative).exists()]
+    conflicts = [str(path) for path in targets if path.exists()]
     if conflicts:
         joined = "\n".join(conflicts)
         raise SystemExit(f"refusing to overwrite existing files:\n{joined}")
@@ -104,6 +177,9 @@ def api_files(package):
 
                 def delete(self, path, **kwargs):
                     return self.request("DELETE", path, **kwargs)
+
+                def close(self):
+                    self.session.close()
         """,
         "tests/conftest.py": f"""
             import os
@@ -128,7 +204,9 @@ def api_files(package):
 
             @pytest.fixture(scope="session")
             def api_client(api_base_url, api_token):
-                return ApiClient(api_base_url, token=api_token)
+                client = ApiClient(api_base_url, token=api_token)
+                yield client
+                client.close()
         """,
         "tests/api/test_health.py": """
             def test_health_endpoint(api_client):
@@ -239,21 +317,29 @@ def main():
     parser.add_argument("--mode", choices=["api", "ui"], required=True)
     parser.add_argument("--out", required=True, help="Output directory")
     parser.add_argument("--project-name", default="qa-automation")
-    parser.add_argument("--force", action="store_true", help="Overwrite existing generated files")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite generated files in a non-empty output directory",
+    )
     args = parser.parse_args()
 
-    out = Path(args.out).expanduser().resolve()
+    requested_out = Path(args.out).expanduser()
+    reject_output_symlinks(requested_out)
+    out = requested_out.resolve()
     package = normalize_package(args.project_name)
     files = api_files(package) if args.mode == "api" else ui_files(package)
 
+    check_output_directory(out, args.force)
     out.mkdir(parents=True, exist_ok=True)
     check_conflicts(out, files, args.force)
     for relative, content in files.items():
-        write_file(out / relative, content, args.force)
+        write_file(safe_target(out, relative), content, args.force)
 
     print(f"created {args.mode} automation project at {out}")
     print(f"package name: {package}")
-    print("next: python -m pip install -e . && python -m pytest --collect-only")
+    python = shlex.quote(sys.executable)
+    print(f"next: {python} -m pip install -e . && {python} -m pytest --collect-only")
 
 
 if __name__ == "__main__":

@@ -17,8 +17,9 @@ description: "Manual-only workflow for one Python pytest QA deliverable at a tim
 1. Read `references/common-rules.md`.
 2. Resolve `<skill-dir>` to the directory containing this `SKILL.md`; run bundled scripts from that directory, not from the target project.
 3. Identify the target project root and read its instructions, manifests, relevant tests, and `git status` before editing.
-4. Identify the source material, expected result, environment boundary, data ownership, and verification method; require a command for code-producing routes.
-5. If an expected result cannot be found or confirmed, stop at test design and mark the scenario exploratory/manual instead of inventing an assertion.
+4. Resolve `<python>` as a shell-ready Python 3.11+ command. Prefer the target project's `.venv` interpreter (`.venv/bin/python` or `.venv/Scripts/python.exe`), then probe `python3`, `python`, and `py -3.11`; accept the first command for which `<python> -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)"` succeeds. If none succeeds, stop and report the missing runtime instead of installing or changing the system.
+5. Identify the source material, expected result, environment boundary, data ownership, and verification method; require a command for code-producing routes.
+6. If an expected result cannot be found or confirmed, stop at test design and mark the scenario exploratory/manual instead of inventing an assertion or generating a skipped placeholder test.
 
 ## Select One Route
 
@@ -27,7 +28,7 @@ Choose exactly one delivery route from the user's immediate requested outcome. T
 | Route | Use when the immediate deliverable is | Required reference | Done when |
 |---|---|---|---|
 | `test-design` | A coverage matrix or automation recommendation, without code | `references/test-design.md` | Expected results, layer, priority, data, and automation decision are explicit |
-| `new-project` | A runnable minimal pytest scaffold in an empty/new target | Selected mode guide | Scaffold validates and one meaningful smoke test collects or runs |
+| `new-project` | A runnable minimal pytest scaffold in an empty/new target | Selected mode guide | Scaffold validates and one source-backed meaningful smoke test collects or runs |
 | `existing-project` | The smallest compatible test change in an existing repository | `references/existing-project.md` plus selected mode guide | Project conventions are preserved and affected verification passes |
 | `delivery-integration` | CI, Jenkins, reports, release gates, or performance smoke | `references/delivery-integrations.md` | Requested integration is added and locally checkable parts are verified |
 | `failure-analysis` | Evidence-based classification or repair of a failed test | `references/failure-analysis.md` | Root cause is supported, or the next missing probe is named |
@@ -48,7 +49,7 @@ Do not combine routes merely because one task contains a requirement, an existin
 - Read `references/test-data.md` for login, create/update/delete, uploads, seed data, setup/cleanup, or server-side state checks.
 - Read `references/flaky-diagnosis.md` for intermittent failures, timing, waits, retries, polling, dynamic UI, or parallel interference.
 - Read `references/api-contracts.md` for schemas, contracts, compatibility, permissions, roles, tenants, ownership, or error-code coverage.
-- Read `references/advanced-ui.md` for Appium/mobile, visual regression, multi-tab/window, downloads, uploads, dialogs, iframes, or complex browser state.
+- Read `references/advanced-ui.md` for mobile-web and advanced browser scope. Treat native/hybrid Appium work as advisory scoping and handoff only; this skill does not implement Appium automation.
 
 ## Gates And Project Assets
 
@@ -74,31 +75,34 @@ For `test-design`, do not edit automation code. For `failure-analysis`, do not e
 
 ## Bundled Tools
 
-Replace `<skill-dir>` with this skill's absolute directory.
+Replace `<skill-dir>` with this skill's absolute directory and `<python>` with the Python 3.11+ command resolved during preflight. Because `<python>` may be a multi-token command such as `py -3.11`, do not wrap the placeholder itself in quotes.
 
 Inspect an existing project:
 
 ```bash
-python "<skill-dir>/scripts/inspect_project.py" "<project-dir>"
+<python> "<skill-dir>/scripts/inspect_project.py" "<project-dir>"
 ```
 
 Scaffold only into a new or empty target:
 
 ```bash
-python "<skill-dir>/scripts/scaffold.py" --mode api --out "<output-dir>" --project-name "<name>"
-python "<skill-dir>/scripts/scaffold.py" --mode ui --out "<output-dir>" --project-name "<name>"
+<python> "<skill-dir>/scripts/scaffold.py" --mode api --out "<output-dir>" --project-name "<name>"
+<python> "<skill-dir>/scripts/scaffold.py" --mode ui --out "<output-dir>" --project-name "<name>"
 ```
 
-The scaffold refuses to overwrite existing files. Do not pass `--force` unless the user explicitly asks to replace generated files.
+Without `--force`, the scaffold refuses any non-empty target. `--force` permits a non-empty target and overwrites generated file paths; use it only when the user explicitly asks to replace generated files.
 
-Validate generated or edited Python/TOML:
+Validate a generated scaffold with its explicit mode:
 
 ```bash
-python "<skill-dir>/scripts/validate_generated.py" "<project-dir>"
-python "<skill-dir>/scripts/validate_generated.py" "<project-dir>" --collect
+<python> "<skill-dir>/scripts/validate_generated.py" "<project-dir>" --mode api
+<python> "<skill-dir>/scripts/validate_generated.py" "<project-dir>" --mode ui
+<python> "<skill-dir>/scripts/validate_generated.py" "<project-dir>" --mode "<mode>" --collect
 ```
 
-Use the target project's own test command as the primary verification for existing projects. Treat validator status `partial` as unverified; install dependencies in the target project's environment before claiming collection passed. For UI execution, ensure the required Playwright browser is installed.
+For an existing project, omit `--mode` and use the validator only as a generic Python/config check; use the target project's own test command as primary verification. Treat validator status `partial` as unverified; install dependencies in the target project's environment before claiming collection passed. For UI execution, ensure the required Playwright browser is installed.
+
+`--collect` imports project `conftest.py` and test modules, so run it only on trusted projects. Collection times out after 60 seconds by default; change that boundary explicitly with `--collect-timeout <seconds>` when justified.
 
 ## Handoff
 
@@ -114,6 +118,7 @@ Report:
 
 - Do not build hybrid API+UI frameworks by default.
 - In UI mode, do not add broad API endpoint coverage; API calls are only for setup, cleanup, or post-condition checks tied to the UI scenario.
-- Do not add CI, Jenkins, Allure, Appium, desktop automation, visual regression, or performance testing by default; add them only when explicitly requested and scoped.
+- Do not add CI, Jenkins, Allure, desktop automation, visual regression, or performance testing by default; add them only when explicitly requested and scoped.
+- Do not implement native/hybrid Appium automation. Return advisory requirements and a handoff without invoking another skill automatically.
 - Do not create `.env`, store credentials, call production systems, or invent real tokens.
 - Do not add an LLM API dependency inside the generated test project. The host agent performs reasoning and repair.

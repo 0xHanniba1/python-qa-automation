@@ -1,6 +1,8 @@
 # Advanced UI
 
-Use this reference for mobile/Appium, mobile browser emulation, visual regression, screenshot baselines, multi-tab/window, downloads, uploads, dialogs, iframes, browser permissions, storage state, and complex browser context.
+Use this reference for mobile browser emulation, advisory native/hybrid Appium scoping, visual regression, screenshot baselines, multi-tab/window, downloads, uploads, dialogs, iframes, browser permissions, storage state, and complex browser context.
+
+Native/hybrid Appium implementation is outside this skill. For those requests, produce requirements, risks, environment prerequisites, and a handoff only; do not add Appium code or dependencies and do not invoke another skill automatically.
 
 ## Scope First
 
@@ -11,13 +13,13 @@ Before code, identify:
 - artifact expectation: trace, screenshot, video, visual diff, downloaded file, uploaded file, or console/network evidence;
 - environment constraints: browser install, device farm, emulator/simulator, Appium server, test files, permissions, and CI support.
 
-Do not add Appium, visual regression, or mobile coverage unless explicitly requested or clearly required by the user's target.
+Do not add visual regression or mobile-web coverage unless explicitly requested or clearly required by the user's target.
 
 ## Mobile And Appium
 
 - Use Playwright device emulation for mobile web when native app behavior is not required.
-- Use Appium only for native or hybrid mobile app automation.
-- Keep Appium guidance separate from the default pytest-playwright scaffold; add Appium dependencies and server assumptions only when requested.
+- For native or hybrid mobile automation, identify the required Appium driver, server, device farm or simulator, app build, capabilities, and reset strategy for the handoff.
+- Keep Appium work separate from the pytest-playwright scaffold. Do not generate Appium project files, dependencies, or executable tests in this skill.
 - Record device, OS, app build, orientation, permissions, and reset strategy.
 - Avoid sharing mutable accounts across parallel mobile runs.
 

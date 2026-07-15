@@ -39,7 +39,7 @@ Before writing code, identify:
 For code-producing routes:
 
 1. Generate or edit only the files required by the selected route.
-2. Run `python "<skill-dir>/scripts/validate_generated.py" "<project-dir>"` for Python/TOML checks.
+2. For `new-project`, run `<python> "<skill-dir>/scripts/validate_generated.py" "<project-dir>" --mode "<mode>"` with `api` or `ui` as the selected mode. For `existing-project`, omit `--mode` and treat the validator as a generic Python/config check only. Use the Python 3.11+ command resolved during preflight.
 3. Fix syntax, TOML, missing-file, and collection errors.
 4. If `--collect` returns `status: partial` or reports skipped dependencies, install the generated project before claiming collection is verified.
 5. Run the target project's own narrow test and relevant regression command when dependencies are available.

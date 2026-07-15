@@ -1,7 +1,7 @@
 interface:
   display_name: "Python QA Automation"
   short_description: "Design and verify Python pytest QA automation"
-  default_prompt: "Use $python-qa-automation for one explicit QA deliverable, selecting the appropriate route and API/UI mode when needed."
+  default_prompt: "Use $python-qa-automation to turn the attached checkout requirement into a prioritized test-point matrix with expected results, automation layers, data needs, and explicit non-scope; stop before writing code."
 
 policy:
   allow_implicit_invocation: false
